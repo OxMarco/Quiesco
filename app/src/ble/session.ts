@@ -188,6 +188,7 @@ export async function open(peripheralId: string) {
 }
 
 export async function syncNow() {
+  const connection = linkApi.currentConnection();
   let count: number;
   try {
     count = await linkApi.syncLog();
@@ -196,7 +197,7 @@ export async function syncNow() {
     await reloadUnits().catch(() => {});
     session.set((s) => ({ dataVersion: s.dataVersion + 1 }));
   }
-  await eraseLogIfDue().catch((e) => trace('log erase failed', e));
+  await eraseLogIfDue(connection).catch((e) => trace('log erase failed', e));
   // Never over a quiet background sync: the user is looking at another unit.
   if (!session.get().background) await askForReviewIfDue().catch((e) => trace('review prompt failed', e));
   if (AppState.currentState !== 'active') await settleInBackground().catch((e) => trace('settle failed', e));
@@ -224,7 +225,8 @@ const LAST_LOG_ERASE_KEY = 'lastLogEraseMs';
 const lastEraseKey = (serial: string) => `${LAST_LOG_ERASE_KEY}:${serial}`;
 
 /** After a complete sync, have the unit erase what the phone now holds. */
-async function eraseLogIfDue() {
+async function eraseLogIfDue(connection: ReturnType<typeof linkApi.currentConnection>) {
+  linkApi.checkConnection(connection);
   const l = linkApi.link.get();
   if (l.phase !== 'ready' || !l.serial || !l.info || !l.status) return;
   if (!prefsFor(session.get(), l.serial).eraseAfterSync) return;
@@ -242,7 +244,7 @@ async function eraseLogIfDue() {
   });
   if (upTo === null) return;
   trace('log erase', upTo);
-  await linkApi.eraseLogUpTo(upTo);
+  await linkApi.eraseLogUpTo(upTo, connection);
   await db.setSetting(lastEraseKey(l.serial), Date.now());
 }
 

@@ -951,7 +951,9 @@ b1 04 00 00 7f 00 01 00 10 c7 55 69 80 ee 36 00
   history no longer exists.
 - **Restarted log.** If status reports a newest sequence below your cursor
   − 1, the log was replaced (new flash, or erased and reset before the next
-  measurement). Reset the cursor to 0.
+  measurement). Start a new log generation and reset its cursor to 0 together.
+  Keep older generations in history. Sequence numbers and boot counters can
+  recur, so deduplicate and infer timestamps within each generation.
 - **Time.** A record with flag bit 0 has an absolute time. A record without it
   was taken before the phone set the clock after a reset; its only time is
   milliseconds since boot. Date it from any synced record with the **same boot
@@ -960,7 +962,8 @@ b1 04 00 00 7f 00 01 00 10 c7 55 69 80 ee 36 00
   dated. A boot counter of 0 means unknown: never treat two such records as
   the same boot.
 - **Batching.** Use `maximum records` to keep a session short. A later START
-  with the returned cursor continues where it stopped. The unit also ends any
+  with the returned cursor continues where it stopped. When a scheduled measurement
+  falls due, the unit ends the batch after a complete record. It also ends any
   session after 30 minutes of streaming, with an END at a record boundary, so
   an END means "continue from here", not "nothing newer": compare its cursor
   with the newest sequence in status.

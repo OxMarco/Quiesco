@@ -636,18 +636,32 @@ export async function enterUsbUpdate(serial: string): Promise<boolean> {
 // settings save, up to ~15 s later (PROTOCOL.md §9.1).
 const ERASE_CONFIRM_MS = 20_000;
 
+export function currentConnection() {
+  return { serial: link.get().serial, generation };
+}
+
+type Connection = ReturnType<typeof currentConnection>;
+
+export function checkConnection(connection: Connection) {
+  if (!connection.serial || connection.generation !== generation) throw new Superseded();
+  onlyFor(connection.serial);
+}
+
 /**
  * Erase the unit's whole log, provided it holds nothing newer than
  * upToSequence (capability logEraseCommand). Resolves once the unit reports
  * the erase under way; throws if it refused. Config, keys and offsets stay.
  */
-export async function eraseLogUpTo(upToSequence: number) {
+export async function eraseLogUpTo(upToSequence: number, connection: Connection) {
+  checkConnection(connection);
   if (!can(Capability.logEraseCommand)) throw new Error('This unit cannot erase its log on its own');
   await writeQ(Chr.deviceControl, encodeLogErase(upToSequence));
   const deadline = Date.now() + ERASE_CONFIRM_MS;
   while (Date.now() < deadline) {
     await sleep(500);
+    checkConnection(connection);
     const status = decodeStatus(await readQ(Chr.status));
+    checkConnection(connection);
     if (status.logErasing) {
       link.set({ status });
       return;
@@ -694,10 +708,16 @@ async function runSync(): Promise<number> {
   const { serial, info } = link.get();
   if (!serial || !info || !hasCapability(info, Capability.logDownload)) throw new Error('This unit cannot send its log');
 
+  const connection = currentConnection();
   const unit = await db.getUnit(serial);
+  checkConnection(connection);
   let cursor = unit?.cursor ?? 0;
   const status = decodeStatus(await readQ(Chr.status));
-  if (logWasReplaced(cursor, status.newestSequence)) cursor = 0;
+  checkConnection(connection);
+  if (logWasReplaced(cursor, status.newestSequence)) {
+    await db.startReplacementLog(serial);
+    cursor = 0;
+  }
 
   let total = 0;
   let fruitless = 0;
@@ -707,7 +727,8 @@ async function runSync(): Promise<number> {
   link.set({ sync: { state: 'waiting', received: 0, remaining: null, expected } });
   try {
     for (;;) {
-      const { session, error } = await downloadBatch(cursor, total);
+      checkConnection(connection);
+      const { session, error } = await downloadBatch(cursor, total, connection);
       // saveRecords drops records for a unit forgotten meanwhile.
       await db.saveRecords(serial, session.records);
       total += session.records.length;
@@ -725,8 +746,9 @@ async function runSync(): Promise<number> {
         cursor = next;
         continue;
       }
-      const newest = link.get().status?.newestSequence ?? 0;
-      if (session.records.length < BATCH || (newest > 0 && next > newest)) break;
+      checkConnection(connection);
+      const newest = Math.max(status.newestSequence, link.get().status?.newestSequence ?? 0);
+      if (session.records.length === 0 || (newest > 0 ? next > newest : session.records.length < BATCH)) break;
       cursor = next;
     }
     link.set({ sync: { state: 'done', received: total, remaining: 0, expected } });
@@ -738,7 +760,7 @@ async function runSync(): Promise<number> {
 }
 
 /** Resolves with what arrived, and the error that cut it short if any. */
-function downloadBatch(cursor: number, before: number): Promise<{ session: LogSession; error?: Error }> {
+function downloadBatch(cursor: number, before: number, connection: Connection): Promise<{ session: LogSession; error?: Error }> {
   const session = new LogSession(cursor);
   return new Promise<{ session: LogSession; error?: Error }>(async (resolve) => {
     let settled = false;
@@ -791,6 +813,7 @@ function downloadBatch(cursor: number, before: number): Promise<{ session: LogSe
           if (!s.logDownloadActive && session.records.length > 0 && !session.ended) finish();
         }),
       );
+      checkConnection(connection);
       armStall(START_MS);
       await writeQ(Chr.logSyncControl, encodeLogSyncStart(cursor, BATCH, payload));
     } catch (e) {

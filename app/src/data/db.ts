@@ -8,7 +8,7 @@ import { inferEpochs } from '@/protocol/log';
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 async function migrate(db: SQLite.SQLiteDatabase) {
   await db.execAsync('PRAGMA journal_mode = WAL;');
@@ -63,6 +63,24 @@ async function migrateSteps(db: SQLite.SQLiteDatabase, version: number) {
     await db.runAsync("DELETE FROM records WHERE serial = 'DEMO000000000000'");
     await db.runAsync("DELETE FROM units WHERE serial = 'DEMO000000000000'");
   }
+  if (version < 4) {
+    await db.execAsync(`
+      ALTER TABLE units ADD COLUMN log_generation INTEGER NOT NULL DEFAULT 0;
+      CREATE TABLE records_v4 (
+        serial TEXT NOT NULL, seq INTEGER NOT NULL, epoch_s INTEGER, time_source INTEGER,
+        ms_since_boot INTEGER NOT NULL, boot INTEGER NOT NULL, valid INTEGER NOT NULL,
+        temperature REAL, humidity REAL, pressure REAL, co2 REAL, lux REAL, noise REAL, battery REAL,
+        log_generation INTEGER NOT NULL,
+        PRIMARY KEY (serial, log_generation, seq)
+      ) WITHOUT ROWID;
+      INSERT INTO records_v4 SELECT serial, seq, epoch_s, time_source, ms_since_boot, boot, valid,
+        temperature, humidity, pressure, co2, lux, noise, battery, 0 FROM records;
+      DROP TABLE records;
+      ALTER TABLE records_v4 RENAME TO records;
+      CREATE INDEX records_time ON records (serial, epoch_s);
+    `);
+  }
+
 }
 
 export function getDb(): Promise<SQLite.SQLiteDatabase> {
@@ -156,6 +174,11 @@ export async function upsertUnit(u: { serial: string; peripheralId: string; name
   );
 }
 
+export async function startReplacementLog(serial: string) {
+  const db = await getDb();
+  await db.runAsync('UPDATE units SET log_generation = log_generation + 1, cursor = 0 WHERE serial = ?', serial);
+}
+
 export async function setCursor(serial: string, cursor: number, syncedAtMs: number) {
   const db = await getDb();
   await db.runAsync('UPDATE units SET cursor = ?, last_sync_ms = ? WHERE serial = ?', cursor, syncedAtMs, serial);
@@ -180,15 +203,16 @@ export async function forgetUnit(serial: string) {
 export async function saveRecords(serial: string, records: LogRecord[]): Promise<void> {
   if (records.length === 0) return;
   const db = await getDb();
-  let saved = false;
+  let generation: number | undefined;
   await db.withExclusiveTransactionAsync(async (tx) => {
     // A sync can finish after its unit was forgotten: keep no orphan readings.
-    if (!(await tx.getFirstAsync('SELECT 1 FROM units WHERE serial = ?', serial))) return;
-    saved = true;
+    const unit = await tx.getFirstAsync<{ log_generation: number }>('SELECT log_generation FROM units WHERE serial = ?', serial);
+    if (!unit) return;
+    generation = unit.log_generation;
     const stmt = await tx.prepareAsync(
       `INSERT OR IGNORE INTO records (serial, seq, epoch_s, time_source, ms_since_boot, boot, valid,
-         temperature, humidity, pressure, co2, lux, noise, battery)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         temperature, humidity, pressure, co2, lux, noise, battery, log_generation)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     try {
       for (const r of records) {
@@ -207,30 +231,32 @@ export async function saveRecords(serial: string, records: LogRecord[]): Promise
           r.lux,
           r.noiseDb,
           r.batteryV,
+          generation,
         );
       }
     } finally {
       await stmt.finalizeAsync();
     }
   });
-  if (saved) await dateUndated(serial);
+  if (generation !== undefined) await dateUndated(serial, generation);
 }
 
 /** Give undated records a time from a device-dated record of the same boot (§7.4). */
-async function dateUndated(serial: string) {
+async function dateUndated(serial: string, generation: number) {
   const db = await getDb();
   const undated = await db.getAllAsync<{ seq: number; boot: number; ms: number }>(
-    'SELECT seq, boot, ms_since_boot AS ms FROM records WHERE serial = ? AND epoch_s IS NULL AND boot != 0',
-    serial,
+    'SELECT seq, boot, ms_since_boot AS ms FROM records WHERE serial = ? AND log_generation = ? AND epoch_s IS NULL AND boot != 0',
+    serial, generation,
   );
   if (undated.length === 0) return;
   const boots = [...new Set(undated.map((u) => u.boot))];
   const anchors = await db.getAllAsync<{ boot: number; ms: number; epoch: number }>(
     // SQLite takes bare columns from the MIN(seq) row: the boot's first dated record.
     `SELECT boot, ms_since_boot AS ms, epoch_s AS epoch, MIN(seq) FROM records
-     WHERE serial = ? AND time_source = 1 AND boot IN (${boots.map(() => '?').join(',')})
+     WHERE serial = ? AND log_generation = ? AND time_source = 1 AND boot IN (${boots.map(() => '?').join(',')})
      GROUP BY boot`,
     serial,
+    generation,
     ...boots,
   );
   const dated = inferEpochs(
@@ -240,7 +266,7 @@ async function dateUndated(serial: string) {
   if (dated.size === 0) return;
   await db.withExclusiveTransactionAsync(async (tx) => {
     for (const [seq, epoch] of dated) {
-      await tx.runAsync('UPDATE records SET epoch_s = ?, time_source = 2 WHERE serial = ? AND seq = ?', epoch, serial, seq);
+      await tx.runAsync('UPDATE records SET epoch_s = ?, time_source = 2 WHERE serial = ? AND log_generation = ? AND seq = ?', epoch, serial, generation, seq);
     }
   });
 }

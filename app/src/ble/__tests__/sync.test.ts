@@ -8,7 +8,7 @@ import { Capability, DeviceInfo } from '@/protocol/codec';
 import { crc8, LOG_HEADER_BYTES, WIRE_RECORD_BYTES } from '@/protocol/log';
 import { Chr } from '@/protocol/uuids';
 
-import { abortSync, link, subscribeLive, syncLog, SyncProgress } from '../link';
+import { abortSync, currentConnection, eraseLogUpTo, link, subscribeLive, syncLog, SyncProgress } from '../link';
 
 // ------------------------------------------------------------- the unit
 
@@ -20,6 +20,7 @@ interface UnitOptions {
    * the log, and every START rides a measurement that appends one record.
    */
   oldFirmware?: boolean;
+  batchLimit?: number;
   /** Indices (counted over the whole test) of DATA/FRAGMENT packets lost in transit. */
   drop?: number[];
   /** Stop sending, without END, after this many packets of the first session. */
@@ -120,7 +121,7 @@ class FakeUnit {
     const payload = Math.min(180, Math.max(20, attPayload));
     const perPacket = Math.min(3, Math.floor((payload - LOG_HEADER_BYTES) / WIRE_RECORD_BYTES));
     const chunk = payload - LOG_HEADER_BYTES;
-    const pending = this.log.filter((s) => s >= first).slice(0, max || undefined);
+    const pending = this.log.filter((s) => s >= first).slice(0, this.o.batchLimit ?? (max || undefined));
     const stallAt = this.starts === 1 ? this.o.stallAfter : undefined;
     let counter = 0;
     let lastSent = first > 0 ? first - 1 : 0;
@@ -184,6 +185,7 @@ jest.mock('@/data/db', () => ({
   saveRecords: async (_serial: string, records: { sequence: number }[]) => {
     mockDb.saved.push(...records.map((r) => r.sequence));
   },
+  startReplacementLog: async () => { mockDb.cursor = 0; },
   setCursor: async (_serial: string, cursor: number) => {
     mockDb.cursor = cursor;
   },
@@ -348,4 +350,22 @@ test('a second sync while one runs joins it', async () => {
   expect(a).toBe(50);
   expect(b).toBe(50);
   expect(unit.starts).toBe(1);
+});
+
+test('a short END for a scheduled measurement resumes at the next missing record', async () => {
+  const { unit, stop } = await setUp({ log: range(1, 23), batchLimit: 10 }, 0);
+  await expect(syncLog()).resolves.toBe(23);
+  stop();
+  expectSavedOnce(range(1, 23));
+  expect(unit.starts).toBe(3);
+});
+
+test('a pending erase cannot follow the connection to another unit', async () => {
+  const { unit, stop } = await setUp({ log: [1] }, 0);
+  const connection = currentConnection();
+  link.set({ serial: 'other', peripheralId: 'other', info: { ...info, capabilities: Capability.logEraseCommand } });
+  const write = jest.spyOn(unit, 'write');
+  await expect(eraseLogUpTo(100, connection)).rejects.toThrow('no longer connected');
+  expect(write).not.toHaveBeenCalled();
+  stop();
 });

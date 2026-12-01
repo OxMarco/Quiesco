@@ -789,7 +789,11 @@ void App::serviceSync(uint64_t nowMs) {
   }
   syncLastSendMs_ = nowMs;
   {
-    if (!syncEndPending_ && syncBatchCount_ == 0 && nowMs >= syncEndsAtMs_) {
+    // Yield between complete records. Idle claims the deadline and runs the
+    // measurement; the phone resumes from the cursor in END.
+    if (!syncEndPending_ && syncBatchCount_ == 0 &&
+        (nowMs >= syncEndsAtMs_ ||
+         (syncSentRecords_ > 0 && nowMs >= scheduler_.nextDeadlineMs()))) {
       syncEndPending_ = true;
     }
     if (!syncEndPending_ && syncBatchCount_ == 0) {

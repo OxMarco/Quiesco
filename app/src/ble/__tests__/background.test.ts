@@ -55,6 +55,8 @@ jest.mock('../link', () => {
       await Promise.resolve();
       link.set({ ...initial });
     },
+    currentConnection: () => ({ serial: link.get().serial, generation: 1 }),
+    checkConnection: () => {},
     syncLog: async () => {
       link.set({ sync: { state: 'done' } });
       return 0;
