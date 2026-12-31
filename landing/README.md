@@ -21,7 +21,9 @@ npm run build    # static site in dist/
 | `src/lib/units.ts` | °F for visitors whose time zone is in the US (or another °F country) |
 | `src/lib/night.ts` | The generated sample night on the app preview |
 | `src/lib/inview.ts` | Holds each section's animations until it scrolls into view |
-| `src/site.ts` | External links (X, GitHub, the build guide, the campaign) |
+| `src/components/Photos.astro` | Photos of the unit, resized at build time from `src/assets/` |
+| `src/site.ts` | External links (GitHub, Google Play, the build guide, the campaign) and the title, description and preview image |
+| `public/social-card.jpg` | The preview image for shared links, 1200 × 630 |
 | `src/styles/global.css` | Tide & Sand palette and shared styles |
 
 Fonts are self-hosted through Fontsource, and the page loads nothing from third parties.
@@ -33,4 +35,4 @@ The site lives in the Quiesco monorepo, and its workflows are at the repository 
 One-time setup on GitHub:
 
 1. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
-2. **Custom domain:** `public/CNAME` sets `quiesco.rest`. Point the domain's DNS at GitHub Pages (A records to `185.199.108.153`, `.109.153`, `.110.153`, `.111.153`, or a `CNAME` to `<user>.github.io` for a subdomain), then tick **Enforce HTTPS**.
+2. **Custom domain:** `public/CNAME` sets `quiesco.rest`. Its DNS is on Cloudflare: proxied A records point at GitHub Pages (`185.199.108.153`, `185.199.109.153`), and a redirect rule sends `www.quiesco.rest` to `quiesco.rest`.

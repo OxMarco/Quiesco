@@ -1,0 +1,58 @@
+---
+import { Picture } from 'astro:assets';
+
+import angle from '../assets/quiesco-angle.jpg';
+import back from '../assets/quiesco-back.jpg';
+import front from '../assets/quiesco-front.jpg';
+
+const formats: ('avif' | 'webp')[] = ['avif', 'webp'];
+---
+
+<div class="photos">
+  <Picture
+    src={front}
+    formats={formats}
+    widths={[400, 800, 1200]}
+    sizes="(max-width: 860px) calc(100vw - 40px), 520px"
+    alt="A Quiesco unit on a table. Its e-ink screen shows CO₂ at 2,246 ppm, 29 °C, 51 % humidity, 0 lux and 34 dB"
+  />
+  <Picture
+    src={angle}
+    formats={formats}
+    widths={[300, 600, 900]}
+    sizes="(max-width: 860px) calc(50vw - 26px), 270px"
+    alt="The black nylon case from the side, with ventilation slots that let room air reach the CO₂ sensor"
+  />
+  <Picture
+    src={back}
+    formats={formats}
+    widths={[300, 600, 900]}
+    sizes="(max-width: 860px) calc(50vw - 26px), 270px"
+    alt="The back of the case, held by four screws so you can open it"
+  />
+</div>
+
+<style>
+  /* The front photo is 3:2 and the others are square, so 3:2:2 columns keep one height. */
+  .photos {
+    display: grid;
+    grid-template-columns: 3fr 2fr 2fr;
+    gap: 12px;
+    padding-bottom: 72px;
+  }
+  .photos :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+  }
+  @media (max-width: 860px) {
+    .photos {
+      grid-template-columns: 1fr 1fr;
+      padding-bottom: 56px;
+    }
+    .photos > :global(:first-child) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

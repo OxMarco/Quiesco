@@ -1,13 +1,14 @@
 ---
-import '@fontsource/kiwi-maru/300.css';
-import '@fontsource/kiwi-maru/400.css';
-import '@fontsource/fredoka/500.css';
-import '@fontsource/fredoka/600.css';
-import '@fontsource/noto-sans/400.css';
-import '@fontsource/noto-sans/500.css';
-import '@fontsource/noto-sans/600.css';
+// Latin subsets only: the full files add 270 @font-face rules, most of them for Japanese.
+import '@fontsource/kiwi-maru/latin-300.css';
+import '@fontsource/kiwi-maru/latin-400.css';
+import '@fontsource/fredoka/latin-500.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/noto-sans/latin-400.css';
+import '@fontsource/noto-sans/latin-500.css';
+import '@fontsource/noto-sans/latin-600.css';
 import '../styles/global.css';
-import { SITE } from '../site';
+import { LINKS, SITE } from '../site';
 
 interface Props {
   title?: string;
@@ -18,6 +19,20 @@ const { title = SITE.title, description = SITE.description } = Astro.props;
 
 // The home page is canonical without a trailing slash; any other page keeps its path.
 const canonical = Astro.url.pathname === '/' ? SITE.url : new URL(Astro.url.pathname, SITE.url).href;
+const image = new URL(SITE.image, SITE.url).href;
+
+// Tells search engines what to call the site and who makes it. No Product entry until units are
+// on sale: Google reports one without an offer or a review as an error.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  alternateName: 'quiesco.rest',
+  url: `${SITE.url}/`,
+  description: SITE.description,
+  inLanguage: 'en',
+  publisher: { '@type': 'Organization', name: 'Impossible Labs', url: LINKS.maker },
+};
 ---
 
 <!doctype html>
@@ -35,8 +50,14 @@ const canonical = Astro.url.pathname === '/' ? SITE.url : new URL(Astro.url.path
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SITE.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="fediverse:creator" content="@oxmarco@fosstodon.org" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
     <div class="wrap">
