@@ -1,4 +1,6 @@
 ---
+import { LINKS } from '../site';
+
 // Night references from app/src/ui/references.ts, drawn on the panel's gauge
 // scales (firmware/UI.md §4, Ledger). On each card a sample reading drifts from
 // `calm` out to `off`, the fix lights up, and the reading comes back.
@@ -113,6 +115,7 @@ const band = (c: Card) => `left:${pct(c, c.okLo)};width:max(${pct(c, c.okHi)} - 
       ))
     }
   </div>
+  <p class="more"><a href={LINKS.co2Guide}>What CO₂ level is OK in a bedroom?</a> What the sleep studies found, and how to bring it down.</p>
 </section>
 
 <script>
@@ -122,6 +125,10 @@ const band = (c: Card) => `left:${pct(c, c.okLo)};width:max(${pct(c, c.okHi)} - 
 </script>
 
 <style>
+  .more {
+    margin-top: 28px;
+    color: var(--muted);
+  }
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));

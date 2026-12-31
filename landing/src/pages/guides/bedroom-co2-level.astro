@@ -1,0 +1,245 @@
+---
+import Nav from '../../components/Nav.astro';
+import Base from '../../layouts/Base.astro';
+import { LINKS, SITE } from '../../site';
+
+const title = 'What CO₂ level is OK in a bedroom?';
+const description =
+  'Aim for under 800 ppm while you sleep and stay below 1,000. What the sleep studies found, and how to bring a stuffy bedroom down.';
+const published = '2026-12-31';
+
+const publisher = { '@type': 'Organization', name: 'Impossible Labs', url: LINKS.maker };
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: published,
+  image: new URL(SITE.image, SITE.url).href,
+  mainEntityOfPage: new URL(Astro.url.pathname, SITE.url).href,
+  author: publisher,
+  publisher,
+};
+---
+
+<Base title={`${title} · Quiesco`} description={description} type="article">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  <Nav />
+  <article>
+    <h1>{title}</h1>
+    <p class="updated">Published <time datetime={published}>31 December 2026</time></p>
+
+    <p class="lede">
+      Aim for under 800 ppm while you sleep, and treat 1,000 ppm as the limit. That is the advice of a 2025 review of 17
+      studies on bedroom ventilation and sleep.
+    </p>
+
+    <div
+      class="scale"
+      role="img"
+      aria-label="CO₂ scale: good up to 800 ppm, stuffy from 800 to 1,000 ppm, and time to air the room above 1,000 ppm"
+    >
+      <div class="bands"><span class="ok">Good</span><span class="warn">Stuffy</span><span class="bad">Air the room</span></div>
+      <div class="ticks"><span>Fresh air</span><span>800</span><span>1,000</span><span>ppm</span></div>
+    </div>
+
+    <p>
+      Outdoor air has a little over 420 ppm. Every breath you let out adds more, so a closed bedroom climbs all night.
+      Danish researchers say bedrooms with no ventilation system and with windows and doors shut typically pass 1,150 ppm.
+    </p>
+
+    <h2>What the sleep studies found</h2>
+    <p>
+      In one experiment, 36 healthy young adults slept alone in test bedrooms at three ventilation levels. Compared with
+      nights averaging 750 ppm:
+    </p>
+    <table>
+      <thead>
+        <tr><th scope="col">Night average</th><th scope="col">Sleep efficiency</th><th scope="col">Time awake</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1,000 ppm</th><td>1.3% lower</td><td>5 minutes more</td></tr>
+        <tr><th scope="row">1,300 ppm</th><td>1.8% lower</td><td>8 minutes more</td></tr>
+      </tbody>
+    </table>
+    <p>
+      These are small effects, not a health scare. But they can repeat every night, and the people who slept worse also did
+      worse on thinking tests the next day.
+    </p>
+
+    <h2>Is the CO₂ itself the problem?</h2>
+    <p>
+      Probably not at these levels. Researchers treat CO₂ as a sign of how much fresh air reaches you. When it builds up,
+      so does everything else that people and rooms give off. Health Canada takes a similar view: its limit for homes is
+      1,000 ppm averaged over 24 hours, mainly as a sign of good ventilation.
+    </p>
+
+    <h2>How to bring it down</h2>
+    <ul>
+      <li>
+        <strong>Open a window, even a little.</strong> In a study of 40 Danish bedrooms, people slept longer and rated their
+        sleep better with the window open.
+      </li>
+      <li>
+        <strong>Don't rely on the door alone.</strong> In the same study, an open door cut CO₂ about as much as a window, but
+        sleep didn't improve. Air from the rest of the home dilutes the bedroom air without being fresh.
+      </li>
+      <li>
+        <strong>Use the ventilation you have.</strong> Open the trickle vents, and run mechanical ventilation at a higher
+        setting overnight.
+      </li>
+      <li>
+        <strong>Air the room before bed.</strong> You start the night lower, though the level climbs again once the window
+        is shut.
+      </li>
+    </ul>
+    <p>
+      Next to a busy road, an open window also lets in noise and polluted air, so mechanical ventilation may suit you
+      better. An air purifier won't help here: it filters particles and some gases, but not CO₂.
+    </p>
+
+    <h2>How to measure it</h2>
+    <p>
+      Put a CO₂ monitor near the height of your pillow, an arm's length or more from your face so you don't breathe straight
+      onto it. Keep it out of the sun and away from the window. Then look at the whole night, not one reading: how long you
+      spent over 1,000 ppm tells you more than the peak.
+    </p>
+
+    <h2>CO₂ is not carbon monoxide</h2>
+    <p>
+      Carbon monoxide (CO) comes from faulty boilers, stoves and fires, and it can kill. A CO₂ monitor doesn't detect it. If
+      you burn anything at home, you need a separate CO alarm.
+    </p>
+
+    <h2>Where Quiesco fits</h2>
+    <p>
+      Quiesco is an open-source bedroom monitor that logs CO₂ with temperature, humidity, light and noise. In the morning,
+      the app shows when the air went stale and what to change tonight.
+    </p>
+    <div class="ctas">
+      <a class="btn primary" href="/">See how it works</a>
+      <a class="btn ghost" href={LINKS.buildYourOwn}>Build your own</a>
+    </div>
+
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://doi.org/10.1080/23744731.2025.2531317">Akimoto et al., 2025</a>: review of 17 studies on bedroom ventilation and sleep</li>
+      <li><a href="https://doi.org/10.1016/j.buildenv.2023.111118">Kang et al., 2024</a>: the experiment with 36 sleepers</li>
+      <li><a href="https://doi.org/10.1016/j.buildenv.2022.109630">Fan et al., 2022</a>: opening windows and doors in 40 bedrooms</li>
+      <li><a href="https://www.dtu.dk/english/NewsArchive/2023/05/Ventilate-your-bedroom-at-night-You-perform-better-the-next-day">Technical University of Denmark, 2023</a>: typical levels in closed bedrooms</li>
+      <li><a href="https://www.canada.ca/en/health-canada/services/publications/healthy-living/residential-indoor-air-quality-guidelines-carbon-dioxide.html">Health Canada, 2021</a>: limit for homes</li>
+      <li><a href="https://gml.noaa.gov/ccgg/trends/global.html">NOAA</a>: CO₂ in outdoor air</li>
+    </ul>
+  </article>
+</Base>
+
+<style>
+  article {
+    max-width: 42em;
+    padding-block: 40px 96px;
+  }
+  h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 300;
+  }
+  .updated {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .lede {
+    margin-top: 24px;
+    color: var(--ink);
+  }
+  h2 {
+    margin-top: 40px;
+    font-size: 24px;
+    font-weight: 400;
+  }
+  p,
+  ul {
+    margin-top: 12px;
+  }
+  ul {
+    margin-bottom: 0;
+    padding-left: 1.2em;
+  }
+  li + li {
+    margin-top: 8px;
+  }
+  .scale {
+    margin-block: 28px 24px;
+  }
+  /* 400 to 1,600 ppm, so the bands end at 1/3 and 1/2 of the width. */
+  .bands,
+  .ticks {
+    display: grid;
+    grid-template-columns: 2fr 1fr 3fr;
+  }
+  .bands {
+    border-radius: 14px;
+    overflow: hidden;
+    font-weight: 600;
+    font-size: 15px;
+    text-align: center;
+  }
+  .bands span {
+    padding-block: 16px;
+  }
+  .ok {
+    background: #2f6468;
+    color: #f8f4ec;
+  }
+  .warn {
+    background: #d2a63a;
+    color: #1e2b2d;
+  }
+  .bad {
+    background: #c83a62;
+    color: #fff;
+  }
+  .ticks {
+    position: relative;
+    height: 24px;
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .ticks span {
+    position: absolute;
+  }
+  .ticks span:nth-child(2) {
+    left: 33.33%;
+    transform: translateX(-50%);
+  }
+  .ticks span:nth-child(3) {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .ticks span:nth-child(4) {
+    right: 0;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody th {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .ctas {
+    margin-top: 20px;
+  }
+  .sources {
+    font-size: 15px;
+    color: var(--muted);
+  }
+</style>

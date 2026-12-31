@@ -12,6 +12,7 @@ export const LINKS = {
   maker: 'https://impossiblelabs.xyz',
   // With the slash: GitHub Pages redirects /privacy to /privacy/.
   privacy: '/privacy/',
+  co2Guide: '/guides/bedroom-co2-level/',
   support: 'mailto:info@impossiblelabs.xyz',
 };
 
