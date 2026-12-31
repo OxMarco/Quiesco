@@ -1,0 +1,127 @@
+---
+// The shell of a guide: heading, date, article data for search engines, and shared text styles.
+import Nav from '../components/Nav.astro';
+import { LINKS, SITE } from '../site';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  /** The title in search results and the browser tab, when it differs from the heading. */
+  searchTitle?: string;
+  description: string;
+  /** ISO date, such as 2026-12-31. */
+  published: string;
+}
+
+const { title, searchTitle = title, description, published } = Astro.props;
+const date = new Date(published).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const publisher = { '@type': 'Organization', name: 'Impossible Labs', url: LINKS.maker };
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: published,
+  image: new URL(SITE.image, SITE.url).href,
+  mainEntityOfPage: new URL(Astro.url.pathname, SITE.url).href,
+  author: publisher,
+  publisher,
+};
+---
+
+<Base title={`${searchTitle} · Quiesco`} description={description} type="article">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  <Nav />
+  <article class="guide">
+    <h1>{title}</h1>
+    <p class="updated">Published <time datetime={published}>{date}</time></p>
+    <slot />
+  </article>
+</Base>
+
+<style is:global>
+  .guide {
+    max-width: 42em;
+    padding-block: 40px 96px;
+  }
+  .guide h1 {
+    font-size: clamp(34px, 5vw, 52px);
+    font-weight: 300;
+  }
+  .guide .updated {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .guide .lede {
+    margin-top: 24px;
+    color: var(--ink);
+  }
+  .guide h2 {
+    margin-top: 40px;
+    font-size: 24px;
+    font-weight: 400;
+  }
+  .guide p,
+  .guide ul {
+    margin-top: 12px;
+  }
+  .guide ul {
+    margin-bottom: 0;
+    padding-left: 1.2em;
+  }
+  .guide li + li {
+    margin-top: 8px;
+  }
+  .guide table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .guide th,
+  .guide td {
+    text-align: left;
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .guide tbody th {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .guide .ctas {
+    margin-top: 20px;
+  }
+  .guide .sources {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .guide ol {
+    margin-block: 12px 0;
+    padding-left: 1.4em;
+  }
+  .guide h3 {
+    margin-top: 28px;
+    font-family: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .guide td,
+  .guide th {
+    vertical-align: top;
+  }
+  .guide code {
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .guide pre {
+    overflow-x: auto;
+    margin-block: 14px 0;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+</style>

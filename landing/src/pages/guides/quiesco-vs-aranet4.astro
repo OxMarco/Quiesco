@@ -1,0 +1,87 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import { LINKS } from '../../site';
+
+const rows: [string, string, string][] = [
+  ['Available', 'Not on sale yet; you can build one', "Yes, $189 in Aranet's US shop"],
+  ['CO₂', 'Yes', 'Yes'],
+  ['Temperature, humidity, pressure', 'Yes', 'Yes'],
+  ['Light', 'Yes', 'No'],
+  ['Noise', 'Yes, sound level only', 'No'],
+  ['CO₂ accuracy', "±(50 ppm + 2.5%) up to 1,000 ppm, from the sensor's datasheet", '±(30 ppm + 3%)'],
+  ['Battery', 'Rechargeable, USB-C; life not measured yet', "2 × AA; 2.8 years at 5-minute readings with the app connected, by Aranet's estimate"],
+  ['History on the device', 'About 350 days at 5-minute readings', '15 days at 5-minute readings'],
+  ['Audible alarm', 'No', 'Yes'],
+  ['Screen', 'E-ink', 'E-ink'],
+  ['Size', '53 × 53 × 15 mm', '71 × 71 × 24 mm'],
+  ['Open source', 'Hardware, firmware and app', 'No'],
+];
+---
+
+<Guide
+  title="Quiesco vs Aranet4 Home: which one for your bedroom?"
+  searchTitle="Quiesco vs Aranet4 Home for the bedroom"
+  description="The Aranet4 is a proven CO₂ monitor with years of battery life. Quiesco adds light, noise and night-by-night advice. How to choose."
+  published="2026-12-31"
+>
+  <p class="lede">
+    Buy the Aranet4 if you want a proven CO₂ monitor today. Consider Quiesco if you want to know what else is spoiling your
+    sleep, and you like hardware you can open and change.
+  </p>
+  <p>
+    We make Quiesco, so read this with that in mind. The Aranet4 figures come from Aranet's own datasheet and shop.
+  </p>
+
+  <table>
+    <thead>
+      <tr><td></td><th scope="col">Quiesco</th><th scope="col">Aranet4 Home</th></tr>
+    </thead>
+    <tbody>
+      {rows.map(([what, quiesco, aranet]) => <tr><th scope="row">{what}</th><td>{quiesco}</td><td>{aranet}</td></tr>)}
+    </tbody>
+  </table>
+
+  <h2>Where the Aranet4 is better</h2>
+  <p>
+    It's a finished product with a warranty and a long record. On paper its CO₂ sensor is slightly more accurate, and you
+    can forget about the battery for years. It also beeps when CO₂ gets too high, which suits a classroom or an office. If
+    CO₂ is all you care about, it's the safer choice.
+  </p>
+
+  <h2>Where Quiesco is different</h2>
+  <p>
+    Stuffy air is only one reason for a bad night. A room can sit at 600 ppm and still be too warm, too bright or next to a
+    noisy street. Quiesco records all of these together, so you can see which one was off.
+  </p>
+  <p>
+    It also judges the readings for sleep rather than for office work: 16–20 °C, 1 lux or less, and{' '}
+    <a href={LINKS.co2Guide}>CO₂ under 800 ppm</a>. You set your sleep window, and each night opens with what went wrong,
+    when, and what to try.
+  </p>
+  <p>
+    Your data goes straight to your phone, with no account and no server. The noise sensor stores sound levels, never
+    recordings.
+  </p>
+
+  <h2>Which should you choose?</h2>
+  <ul>
+    <li><strong>Aranet4:</strong> you want something reliable now, for any room, and mainly for CO₂.</li>
+    <li>
+      <strong>Quiesco:</strong> you care about the bedroom most, want light and noise too, or want to build and modify your
+      own.
+    </li>
+  </ul>
+  <p>Quiesco is still a working prototype and hasn't been independently tested. You can follow the launch or build one now.</p>
+  <div class="ctas">
+    <a class="btn primary" href={LINKS.campaign}>Follow the launch</a>
+    <a class="btn ghost" href={LINKS.buildGuide}>Build your own</a>
+  </div>
+
+  <h2>Sources</h2>
+  <ul class="sources">
+    <li><a href="https://assets.aranet.com/documents/Aranet_Datasheet_TDSPC0H3_Aranet4_HOME_3.pdf">Aranet4 Home datasheet</a>, version 3.6</li>
+    <li><a href="https://aranet.com/en/home/products/aranet4-home">Aranet shop</a>, price on 31 December 2026</li>
+    <li><a href="https://www.sensirion.com/products/catalog/SCD41">Sensirion SCD41</a>, the CO₂ sensor in Quiesco</li>
+  </ul>
+  <p class="sources">Aranet and Aranet4 are trademarks of their owner. Quiesco is not affiliated with Aranet.</p>
+</Guide>

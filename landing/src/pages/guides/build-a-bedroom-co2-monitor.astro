@@ -1,0 +1,128 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import { LINKS } from '../../site';
+
+const parts: [string, string][] = [
+  ['Sensirion SCD41', 'CO₂'],
+  ['Bosch BME280', 'Temperature, humidity, pressure'],
+  ['Vishay VEML7700', 'Light'],
+  ['Knowles SPH0641', 'Noise level'],
+  ['Seeed XIAO nRF52840 Plus', 'Processor, radio, USB-C and charging'],
+  ['Winbond W25Q64', '8 MB of storage for the log'],
+];
+const repo = (path: string) => `${LINKS.github}/blob/master/${path}`;
+---
+
+<Guide
+  title="Build your own bedroom CO₂ monitor"
+  searchTitle="Build an open-source bedroom CO₂ monitor"
+  description="Order the board assembled, print the case and copy the firmware over USB. A step-by-step guide to building your own Quiesco, with all files free."
+  published="2026-12-31"
+>
+  <p class="lede">
+    You can build a Quiesco in an afternoon once the parts arrive. The board comes assembled from the factory, and the
+    screen and battery plug in.
+  </p>
+  <p>
+    The result is a 53 mm square e-ink monitor that logs CO₂, temperature, humidity, light and noise, and syncs with your
+    phone. Every file is free under the GPLv3 licence.
+  </p>
+
+  <h2>What you need</h2>
+  <ul>
+    <li>The circuit board, ordered with its parts fitted</li>
+    <li>A GoodDisplay GDEW0154T8D e-ink screen (1.54 inch, 152 × 152)</li>
+    <li>A small LiPo battery that matches your board's connector (see step 1)</li>
+    <li>The case, printed in MJF PA12 nylon and dyed black</li>
+    <li>Four M3×10 hex socket screws and thin double-sided tape</li>
+    <li>A computer (macOS, Windows or Linux) and a USB-C cable that carries data</li>
+  </ul>
+
+  <h3>What's on the board</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">Part</th><th scope="col">Job</th></tr>
+    </thead>
+    <tbody>
+      {parts.map(([part, job]) => <tr><th scope="row">{part}</th><td>{job}</td></tr>)}
+    </tbody>
+  </table>
+
+  <h2>1. Order the board</h2>
+  <p>
+    The board comes in two versions that differ only in the battery connector. Choose one and use only the files from its
+    folder:
+  </p>
+  <ul>
+    <li><strong>JST SH:</strong> takes a common 453035-size battery (about 400 mAh) with a JST SH 1.0 plug.</li>
+    <li><strong>Minitek:</strong> takes the certified EEMB LP402535 battery, used as supplied.</li>
+  </ul>
+  <p>
+    Zip the Gerbers and upload them to a board assembly service, with <code>bom.xlsx</code> as the parts list and{' '}
+    <code>pick-and-place.csv</code> as the position file. Leave the parts marked <code>NC</code> empty. The{' '}
+    <a href={repo('hardware/README.md')}>hardware guide</a> has every file and setting.
+  </p>
+
+  <h2>2. Print the case</h2>
+  <p>
+    Send <code>case-v1.stl</code> to an MJF printing service. We tried ABS, resin and nylon, and nylon won: it's tough, even
+    in colour and hides scratches. The walls are thin in places, so home FDM prints are best kept for prototypes.
+  </p>
+
+  <h2>3. Connect the screen and battery</h2>
+  <ol>
+    <li>Open the latch on the screen connector, slide in the ribbon and close it. Stick the screen on its outline.</li>
+    <li>
+      Check the battery's polarity against the board, then plug it in. LiPo batteries can catch fire if wired backwards, and
+      plugs from different sellers aren't always wired the same way.
+    </li>
+    <li>Leave the case open for now: you need the small reset button inside.</li>
+  </ol>
+
+  <h2>4. Test it, then load the firmware</h2>
+  <p>
+    Download the factory test and the firmware from <a href={LINKS.releases}>GitHub releases</a>. Both are{' '}
+    <code>.uf2</code> files, and you don't need any other software.
+  </p>
+  <ol>
+    <li>
+      Plug the unit into the computer and press the reset button twice, quickly. A drive called <code>XIAO-BOOT</code>{' '}
+      appears.
+    </li>
+    <li>Drag the factory test file onto it and wait about 30 seconds. The screen should say PASS.</li>
+    <li>Press reset twice again and drag the Quiesco firmware onto the drive.</li>
+  </ol>
+  <p>
+    If the screen says FAIL, it names the part to look at. The <a href={repo('TESTING.md')}>testing guide</a> explains each
+    one. The first release is marked as a pre-release because that exact build is still waiting for a test on a real unit.
+  </p>
+
+  <h2>5. Close the case</h2>
+  <ol>
+    <li>Tape the battery into the lid, between the two ribs.</li>
+    <li>Lower the board into the shell, USB-C port first.</li>
+    <li>Line up the microphone hole and close the case with the four screws.</li>
+  </ol>
+
+  <h2>6. Connect your phone</h2>
+  <p>
+    On Android, install <a href={LINKS.playStore}>Quiesco from Google Play</a>. The iPhone app is on its way to the App
+    Store; until then you can <a href={repo('app/README.md')}>build it from the repository</a> with Xcode. Keep the unit on
+    USB power and enter the six-digit code from its screen.
+  </p>
+
+  <h2>7. Put it by your bed</h2>
+  <p>
+    Choose a shaded shelf or bedside table, away from radiators and air vents. Direct sun heats the case and makes the
+    temperature read several degrees too high. Then see <a href={LINKS.co2Guide}>what CO₂ level to aim for</a>.
+  </p>
+
+  <h2>Make it yours</h2>
+  <p>
+    You can change the firmware in the Arduino IDE, edit the case from its STEP file, or add sensors through the I²C and
+    UART connectors. If you build one, show us on <a href={LINKS.hackaday}>Hackaday</a>.
+  </p>
+  <div class="ctas">
+    <a class="btn primary" href={LINKS.github}>Get the files on GitHub</a>
+  </div>
+</Guide>

@@ -16,6 +16,7 @@ npm run build    # static site in dist/
 | `src/pages/index.astro` | The page, assembled from the sections in `src/components/` |
 | `src/pages/privacy.astro` | The privacy page (quiesco.rest/privacy) |
 | `src/pages/guides/` | Guides for readers who arrive from search |
+| `src/layouts/Guide.astro` | The shell and text styles of a guide |
 | `src/layouts/Base.astro` | The shared page shell |
 | `src/components/UnitDemo.astro` | The unit's bento screen with the example rooms |
 | `src/lib/bento.ts` | Bento layout and comfort bands, ported from `firmware/src/ui` |

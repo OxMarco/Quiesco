@@ -3,8 +3,7 @@ export const LINKS = {
   hackaday: 'https://hackaday.io/project/207079-quiesco',
   mastodon: 'https://fosstodon.org/@oxmarco',
   github: 'https://github.com/OxMarco/Quiesco',
-  // The build guide is the README section on GitHub; there is no separate docs site.
-  buildYourOwn: 'https://github.com/OxMarco/Quiesco#-build-your-own',
+  releases: 'https://github.com/OxMarco/Quiesco/releases',
   // Where "Get yours" leads. Until the campaign's pre-launch page exists, the Hackaday page carries
   // build logs and launch news. TODO: point it at the pre-launch page, then at the campaign.
   campaign: 'https://hackaday.io/project/207079-quiesco',
@@ -13,6 +12,8 @@ export const LINKS = {
   // With the slash: GitHub Pages redirects /privacy to /privacy/.
   privacy: '/privacy/',
   co2Guide: '/guides/bedroom-co2-level/',
+  buildGuide: '/guides/build-a-bedroom-co2-monitor/',
+  aranetGuide: '/guides/quiesco-vs-aranet4/',
   support: 'mailto:info@impossiblelabs.xyz',
 };
 
